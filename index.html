@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>ドラフト会議</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f31;--panel2:#1a2940;--gold:#d8b45a;--gold2:#f2d88d;--text:#f4f6fb;--muted:#aab6c8;--line:#2b3b53;--red:#d86b6b;--green:#6ec49b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2b43 0,#0b1220 58%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;min-height:100vh}
+header{padding:26px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#0b1220cc}
+.eyebrow{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:800}.logo{font-size:clamp(26px,7vw,38px);font-weight:900;letter-spacing:.08em;margin:8px 0 4px}.sub{font-size:12px;color:var(--muted);letter-spacing:.12em}
+main{max-width:760px;margin:auto;padding:18px 14px 44px}.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.team{background:linear-gradient(145deg,#1a2940,#111b2b);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}.team.active{border-color:var(--gold);box-shadow:0 0 0 1px #d8b45a44}.teamname{font-size:13px;color:var(--muted);font-weight:700}.count{font-size:28px;font-weight:900;color:var(--gold2);margin-top:3px}.count small{font-size:12px;color:var(--muted);font-weight:500}
+.panel{background:linear-gradient(145deg,#17253a,#111b2b);border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 8px 28px #0002}.panel h2{font-size:17px;margin:0 0 10px}.round{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.12em}.status{font-size:15px;line-height:1.65;margin:8px 0;color:#e8edf6}.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.candidate{border:1px solid var(--line);border-radius:10px;background:#0e1929;color:var(--text);padding:12px 9px;text-align:left;font-size:14px;min-height:48px;cursor:pointer;touch-action:manipulation}.candidate:active{transform:scale(.985)}.candidate.selected{border-color:var(--gold);background:#3b321d;color:var(--gold2);box-shadow:inset 0 0 0 1px #d8b45a66}.candidate:disabled{opacity:.28;text-decoration:line-through;cursor:not-allowed}.num{color:var(--gold);font-size:11px;margin-right:7px}
+button{font:inherit;touch-action:manipulation}.primary,.secondary,.danger{border:0;border-radius:11px;padding:14px 16px;font-weight:800;cursor:pointer;min-height:48px}.primary{background:linear-gradient(135deg,#f0d78d,#c59b3e);color:#172033;width:100%;margin-top:14px}.primary:disabled{opacity:.35;cursor:not-allowed}.secondary{background:#26364d;color:#edf2fa;border:1px solid #3a4c65}.danger{background:#43252a;color:#ffdede;border:1px solid #704047}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}
+.hidden{display:none!important}.pill{display:inline-block;border:1px solid #68552b;color:var(--gold2);padding:5px 9px;border-radius:99px;font-size:11px;font-weight:800}.history{display:flex;flex-direction:column;gap:8px}.historyrow{display:flex;justify-content:space-between;gap:10px;padding:10px 11px;background:#0d1827;border:1px solid var(--line);border-radius:9px;font-size:13px}.historyrow strong{color:var(--gold2)}.winner{font-size:21px;font-weight:900;color:var(--gold2);margin:12px 0}.bigresult{text-align:center;padding:22px 8px}.bigresult .winner{font-size:26px}.footer{text-align:center;color:#78869a;font-size:10px;margin-top:24px}
+#handoff{text-align:center;padding:18px 8px}.handofftitle{font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0}.seal{font-size:42px;margin:6px}
+@media(min-width:600px){.candidates{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">PROFESSIONAL BASEBALL STYLE</div><div class="logo">ドラフト会議</div><div class="sub">FRIENDS BASEBALL DRAFT · 2026</div></header>
+<main>
+ <div class="scoreboard">
+  <div class="team" id="teamA"><div class="teamname">えんみ軍</div><div class="count" id="countA">0 <small>人指名</small></div></div>
+  <div class="team" id="teamB"><div class="teamname">柴田軍</div><div class="count" id="countB">0 <small>人指名</small></div></div>
+ </div>
+ <section class="panel" id="gamePanel">
+  <div class="round" id="roundLabel">ROUND 1</div>
+  <h2 id="phaseTitle">第1巡選択希望選手</h2>
+  <p class="status" id="status">えんみ軍の指名選手を選択してください。</p>
+  <div id="handoff" class="hidden"><div class="seal">✦</div><div class="handofftitle" id="handoffTitle">チーム交代</div><p class="hint" id="handoffText">次のチームに端末を渡してください。</p><button class="primary" id="handoffBtn">次のチームへ</button></div>
+  <div id="pickArea"><div class="hint">候補者を1名選択してください。指名を確定すると、次のチームに端末を渡します。</div><div class="candidates" id="candidateGrid"></div><button class="primary" id="submitPick" disabled>この選手を指名する</button></div>
+  <div id="resultArea" class="hidden"></div>
+ </section>
+ <section class="panel"><h2>指名状況</h2><div class="hint" style="margin-bottom:10px">両チームの指名が確定した後に結果が公開されます。</div><div class="history" id="history"><div class="hint">まだ指名はありません。</div></div></section>
+ <section class="panel"><h2>音声設定</h2><p class="hint">指名発表・抽選結果を端末の読み上げ音声で再生します。音声の種類はiPhoneの設定に依存します。</p><button class="secondary" id="voiceTest">読み上げテスト</button><button class="secondary" id="voiceToggle" style="margin-left:6px">音声：ON</button></section>
+ <div class="footer">FRIENDS DRAFT MEETING · GOOD LUCK</div>
+</main>
+<script>
+(function(){
+'use strict';
+const names=['高尾佑吏','荒井綜太','西澤晴隼','森井陽斗','渡部光','前場竜一','八里明日翔','渡辺歩','塩田湊祐','相澤一平','月村颯太','平松凌','吉岡大騎'];
+const teams=['えんみ軍','柴田軍'];
+let picks=[[],[]], unavailable=[], round=1, turn=0, selected=null, pending=[null,null], roundDone=[false,false], collisionLoser=null, voiceOn=true, phase='pick';
+const $=id=>document.getElementById(id);
+function speak(t){if(!voiceOn||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.88;u.pitch=.72;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function score(){ $('countA').innerHTML=picks[0].length+' <small>人指名</small>';$('countB').innerHTML=picks[1].length+' <small>人指名</small>';$('teamA').classList.toggle('active',phase==='pick'&&turn===0);$('teamB').classList.toggle('active',phase==='pick'&&turn===1); }
+function history(html){const h=$('history');if(h.querySelector('.hint'))h.innerHTML='';const d=document.createElement('div');d.className='historyrow';d.innerHTML=html;h.prepend(d);}
+function handoff(title,txt,label,fn){$('pickArea').classList.add('hidden');$('resultArea').classList.add('hidden');$('handoff').classList.remove('hidden');$('handoffTitle').textContent=title;$('handoffText').textContent=txt;$('handoffBtn').textContent=label;$('handoffBtn').onclick=fn;}
+function render(){const g=$('candidateGrid');g.innerHTML='';names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='candidate'+(selected===i?' selected':'');b.disabled=unavailable.includes(i);b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+n;b.addEventListener('click',()=>{selected=i;render();$('submitPick').disabled=false;});g.appendChild(b);});$('submitPick').disabled=selected===null;}
+function startTurn(){phase='pick';selected=null;$('handoff').classList.add('hidden');$('resultArea').classList.add('hidden');$('pickArea').classList.remove('hidden');$('roundLabel').textContent='ROUND '+round;$('phaseTitle').textContent='第'+round+'巡選択希望選手';$('status').textContent=teams[turn]+'の指名選手を選択してください。';render();score();}
+function showRoundResult(){phase='reveal';$('handoff').classList.add('hidden');$('pickArea').classList.add('hidden');$('resultArea').classList.remove('hidden');$('resultArea').innerHTML='<div class="bigresult"><span class="pill">指名確定</span><div class="winner">第'+round+'巡 指名結果</div><p>えんみ軍：<strong>'+names[pending[0]]+'</strong></p><p>柴田軍：<strong>'+names[pending[1]]+'</strong></p><button class="primary" id="nextBtn">次の巡目へ</button></div>';$('nextBtn').addEventListener('click',nextRound);$('status').textContent='両チームの第'+round+'巡の指名が確定しました。';score();}
+function nextRound(){round++;pending=[null,null];roundDone=[false,false];collisionLoser=null;if(unavailable.length===12){finalLottery();return;}turn=0;handoff('次の巡目へ','次は第'+round+'巡です。えんみ軍に端末を渡してください。','第'+round+'巡を開始',startTurn);$('roundLabel').textContent='ROUND '+round;$('phaseTitle').textContent='第'+round+'巡選択希望選手';}
+function submit(){if(selected===null||unavailable.includes(selected))return;pending[turn]=selected;roundDone[turn]=true;selected=null;
+ if(collisionLoser!==null){ // 抽選後の敗者による再指名
+   unavailable.push(pending[turn]);
+   if(roundDone[0]&&roundDone[1]){picks[turn].push(pending[turn]);history('<span>第'+round+'巡：'+teams[turn]+'再指名 '+names[pending[turn]]+'</span><strong>確定</strong>');showRoundResult();return;}
+ }
+ if(!roundDone[0]){turn=0;startTurn();return;}
+ if(!roundDone[1]){turn=1;handoff('チーム交代','えんみ軍の指名を受け付けました。柴田軍に端末を渡してください。','柴田軍の指名へ',startTurn);return;}
+ if(pending[0]===pending[1]&&collisionLoser===null){const nameIndex=pending[0],winner=Math.random()<.5?0:1;collisionLoser=1-winner;unavailable.push(nameIndex);picks[winner].push(nameIndex);roundDone[winner]=true;roundDone[collisionLoser]=false;pending[collisionLoser]=null;turn=collisionLoser;phase='pick';handoff('重複指名・抽選結果',teams[winner]+'が「'+names[nameIndex]+'」の交渉権を獲得！ '+teams[collisionLoser]+'は再指名です。','再指名へ',startTurn);$('status').textContent='重複指名が発生しました。抽選結果を確認してください。';speak('重複指名です。'+names[nameIndex]+'の交渉権を獲得したのは、'+teams[winner]+'です。'+teams[collisionLoser]+'は再指名となります。');history('<span>第'+round+'巡：'+names[nameIndex]+'（重複）</span><strong>'+teams[winner]+'が獲得</strong>');score();return;}
+ // 通常の2球団指名、または重複抽選後の敗者再指名完了
+ if(collisionLoser!==null){const loserPick=pending[collisionLoser];unavailable.push(loserPick);picks[collisionLoser].push(loserPick);history('<span>第'+round+'巡：'+teams[collisionLoser]+'再指名 '+names[loserPick]+'</span><strong>確定</strong>');}
+ else {unavailable.push(pending[0],pending[1]);picks[0].push(pending[0]);picks[1].push(pending[1]);history('<span>第'+round+'巡　えんみ軍：'+names[pending[0]]+' ／ 柴田軍：'+names[pending[1]]+'</span><strong>確定</strong>');}
+ speak('第'+round+'巡。えんみ軍、'+names[pending[0]]+'。柴田軍、'+names[pending[1]]+'。両チームの指名が確定しました。');showRoundResult();
+}
+function finalLottery(){const remaining=names.map((_,i)=>i).filter(i=>!unavailable.includes(i));if(!remaining.length){finish();return;}const last=remaining[0],winner=Math.random()<.5?0:1;unavailable.push(last);picks[winner].push(last);phase='final';$('roundLabel').textContent='FINAL LOTTERY';$('phaseTitle').textContent='最後の1名・最終抽選';$('status').textContent='残る1名の所属チームを抽選します。';$('handoff').classList.add('hidden');$('pickArea').classList.add('hidden');$('resultArea').classList.remove('hidden');$('resultArea').innerHTML='<div class="bigresult"><span class="pill">最終抽選</span><div class="winner">'+names[last]+'</div><p>最後の1名の所属チームは……</p><div class="winner">'+teams[winner]+'！</div><button class="primary" id="finishBtn">最終結果を見る</button></div>';speak('最後の一人は'+names[last]+'。所属チームは、'+teams[winner]+'です。');history('<span>最終抽選：'+names[last]+'</span><strong>'+teams[winner]+'</strong>');score();$('finishBtn').addEventListener('click',finish);}
+function finish(){phase='done';$('roundLabel').textContent='DRAFT COMPLETE';$('phaseTitle').textContent='ドラフト会議 終了';$('status').textContent='全13名の所属チームが決定しました。';$('pickArea').classList.add('hidden');$('handoff').classList.add('hidden');$('resultArea').classList.remove('hidden');const list=a=>a.map(i=>names[i]).join('、');$('resultArea').innerHTML='<div class="bigresult"><span class="pill">FINAL RESULT</span><div class="winner">ドラフト結果</div><h3>えんみ軍</h3><p>'+list(picks[0])+'</p><h3>柴田軍</h3><p>'+list(picks[1])+'</p><button class="secondary" id="restart">最初からやり直す</button></div>';speak('以上をもちまして、ドラフト会議を終了します。えんみ軍、'+picks[0].length+'名。柴田軍、'+picks[1].length+'名。');$('restart').addEventListener('click',()=>{picks=[[],[]];unavailable=[];round=1;turn=0;selected=null;pending=[null,null];roundDone=[false,false];collisionLoser=null;$('history').innerHTML='<div class="hint">まだ指名はありません。</div>';startTurn();});score();}
+$('submitPick').addEventListener('click',submit);$('voiceTest').addEventListener('click',()=>speak('ただいまより、ドラフト会議を開始します。'));$('voiceToggle').addEventListener('click',()=>{voiceOn=!voiceOn;$('voiceToggle').textContent='音声：'+(voiceOn?'ON':'OFF');if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();});startTurn();
+})();
+</script>
+</body></html>
